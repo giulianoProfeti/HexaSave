@@ -15,8 +15,12 @@ namespace DemoGame.Composition
  
         [Tooltip("Identificador do ranking usado pelo jogo.")]
         [SerializeField] private string leaderboardKey = "pontuacao-geral";
+
+        [Tooltip("Provedores de nuvem: grava primeiro no aparelho e envia quando houver conexão (R10).")]
+        [SerializeField] private bool offlineFirst = true;
  
         public SaveProvider Provider => provider;
         public string LeaderboardKey => leaderboardKey;
+        public bool OfflineFirst => offlineFirst;
     }
 }

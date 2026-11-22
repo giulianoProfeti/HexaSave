@@ -1,12 +1,13 @@
 using System;
 using System.IO;
-using HexaSave.Adapters.InMemory;
-using HexaSave.Adapters.Local;
-using HexaSave.Adapters.Platform;
-using HexaSave.Adapters.Ugs;
+using HexaSave.Domain.Leaderboard;
 using HexaSave.Application.Ports;
 using HexaSave.Application.UseCases;
-using HexaSave.Domain.Leaderboard;
+using HexaSave.Adapters.Platform;
+using HexaSave.Adapters.InMemory;
+using HexaSave.Adapters.Local;
+using HexaSave.Adapters.Ugs;
+using HexaSave.Adapters.OfflineFirst;
  
 namespace DemoGame.Composition
 {
@@ -17,6 +18,7 @@ namespace DemoGame.Composition
     public sealed class HexaSaveModule
     {
         private const string LocalFolderName = "HexaSave";
+        private const string OfflineFolderName = "offline-first";
 
         public SignInUseCase SignIn { get; }
         public SaveProgressUseCase SaveProgress { get; }
@@ -29,6 +31,9 @@ namespace DemoGame.Composition
 
         /// <summary>Qual adapter atende cada port, em texto, para exibir no jogo e no Console.</summary>
         public string Description { get; }
+
+        /// <summary>Sincronização offline-first; null quando a composição não usa esse modo.</summary>
+        public OfflineSyncCoordinator OfflineSync { get; private set; }
  
         private HexaSaveModule(SignInUseCase signIn, SaveProgressUseCase saveProgress,
                                LoadProgressUseCase loadProgress, SubmitScoreUseCase submitScore,
@@ -47,7 +52,7 @@ namespace DemoGame.Composition
             Description = description;
         }
  
-        public static HexaSaveModule Compose(SaveProvider provider, LeaderboardId leaderboardId)
+        public static HexaSaveModule Compose(SaveProvider provider, LeaderboardId leaderboardId, bool offlineFirst)
         {
             IClock clock = new SystemClock();
             IDeviceInfo device = new UnityDeviceInfo();
@@ -57,6 +62,8 @@ namespace DemoGame.Composition
             IAuthService auth;
             IAccountService account;
             string description;
+
+            OfflineSyncCoordinator offlineSync = null;
 
             switch (provider)
             {
@@ -79,12 +86,31 @@ namespace DemoGame.Composition
                     break;
 
                 case SaveProvider.Ugs:
-                    // Migração concluída: todos os ports atendidos pelo Unity Gaming Services.
-                    auth = new UgsAuthService();
+                    // Todos os ports atendidos pelo Unity Gaming Services.
+                    var ugsAuth = new UgsAuthService();
+                    var cloudSaves = new UgsCloudSaveRepository();
                     account = new UgsAccountService();
-                    saveRepository = new UgsCloudSaveRepository();
                     leaderboard = new UgsLeaderboardService();
-                    description = "UGS (login, conta, save e ranking)";
+
+                    if (offlineFirst)
+                    {
+                        var offlineDirectory = Path.Combine(LocalDirectory(), OfflineFolderName);
+                        var syncState = new FileSyncStateStore(offlineDirectory);
+                        var offlineAuth = new OfflineFirstAuthService(ugsAuth, syncState, Log);
+                        var offlineSaves = new OfflineFirstSaveRepository(
+                            new LocalJsonSaveRepository(offlineDirectory), cloudSaves, ugsAuth, syncState, Log);
+
+                        auth = offlineAuth;
+                        saveRepository = offlineSaves;
+                        offlineSync = new OfflineSyncCoordinator(offlineAuth, offlineSaves);
+                        description = "UGS (login, conta, save e ranking) · offline-first";
+                    }
+                    else
+                    {
+                        auth = ugsAuth;
+                        saveRepository = cloudSaves;
+                        description = "UGS (login, conta, save e ranking)";
+                    }
                     break;
 
                 default:
@@ -92,7 +118,7 @@ namespace DemoGame.Composition
                         "Provedor ainda não suportado pelo composition root.");
             }
 
-            return new HexaSaveModule
+            var module = new HexaSaveModule
             (
                 new SignInUseCase(auth),
                 new SaveProgressUseCase(saveRepository, auth, clock, device),
@@ -104,7 +130,13 @@ namespace DemoGame.Composition
                 new SignInToAccountUseCase(account),
                 description
             );
+
+            // Opcional: só existe na composição offline-first.
+            module.OfflineSync = offlineSync;
+            return module;
         }
+
+        private static void Log(string message) => UnityEngine.Debug.Log(message);
 
         private static string LocalDirectory()
         {

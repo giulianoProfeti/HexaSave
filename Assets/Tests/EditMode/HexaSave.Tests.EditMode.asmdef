@@ -8,7 +8,8 @@
         "HexaSave.Application",
         "HexaSave.Adapters.InMemory",
         "HexaSave.Adapters.Local",
-        "HexaSave.Adapters.Ugs"
+        "HexaSave.Adapters.Ugs",
+        "HexaSave.Adapters.OfflineFirst"
     ],
     "includePlatforms": [
         "Editor"

@@ -34,7 +34,7 @@ namespace DemoGame.Composition
             try
             {
                 var leaderboardId = new LeaderboardId(settings.LeaderboardKey);
-                _module = HexaSaveModule.Compose(settings.Provider, leaderboardId);
+                _module = HexaSaveModule.Compose(settings.Provider, leaderboardId, settings.OfflineFirst);
             }
             catch (DomainException exception)
             {
@@ -44,6 +44,10 @@ namespace DemoGame.Composition
             }
  
             Debug.Log($"[HexaSave] Composição montada ({settings.Provider}): {_module.Description}.", this);
+
+            // Offline-first: um componente extra, criado aqui mesmo, tenta sincronizar de tempos em tempos.
+            if (_module.OfflineSync != null)
+                gameObject.AddComponent<OfflineSyncWatcher>().Construct(_module.OfflineSync);
  
             if (smokeTest != null)
             {

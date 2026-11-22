@@ -1,21 +1,21 @@
 ﻿# Summary
 |||
 |:---|:---|
-| Generated on: | 20/11/2026 - 19:14:55 |
+| Generated on: | 21/11/2026 - 20:39:35 |
 | Parser: | MultiReportParser (2x OpenCoverParser) |
 | Assemblies: | 2 |
 | Classes: | 26 |
 | Files: | 26 |
-| Covered lines: | 247 |
-| Uncovered lines: | 57 |
+| Covered lines: | 250 |
+| Uncovered lines: | 54 |
 | Coverable lines: | 304 |
 | Total lines: | 882 |
-| Line coverage: | 81.2% (247 of 304) |
+| Line coverage: | 82.2% (250 of 304) |
 | Covered branches: | 0 |
 | Total branches: | 0 |
-| Covered methods: | 93 |
+| Covered methods: | 96 |
 | Total methods: | 145 |
-| Method coverage: | 64.1% (93 of 145) |
+| Method coverage: | 66.2% (96 of 145) |
 
 |**Name**|**Covered**|**Uncovered**|**Coverable**|**Total**|**Line coverage**|**Covered**|**Total**|**Branch coverage**|**Covered**|**Total**|**Method coverage**|
 |:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -35,15 +35,15 @@
 |HexaSave.Application.UseCases.SignInToAccountUseCase|11|0|11|34|100%|0|0||2|2|100%|
 |HexaSave.Application.UseCases.SignInUseCase|7|0|7|27|100%|0|0||2|2|100%|
 |HexaSave.Application.UseCases.SubmitScoreUseCase|15|0|15|45|100%|0|0||2|2|100%|
-|**HexaSave.Domain**|**115**|**46**|**161**|**410**|**71.4%**|**0**|**0**|****|**58**|**102**|**56.8%**|
+|**HexaSave.Domain**|**118**|**43**|**161**|**410**|**73.2%**|**0**|**0**|****|**61**|**102**|**59.8%**|
 |HexaSave.Domain.Leaderboard.DisplayName|12|4|16|40|75%|0|0||5|9|55.5%|
 |HexaSave.Domain.Leaderboard.LeaderboardId|8|5|13|28|61.5%|0|0||5|9|55.5%|
 |HexaSave.Domain.Leaderboard.Score|10|9|19|39|52.6%|0|0||6|15|40%|
 |HexaSave.Domain.Leaderboard.ScoreEntry|14|5|19|47|73.6%|0|0||7|12|58.3%|
 |HexaSave.Domain.Progress.PlayerProgress|27|1|28|76|96.4%|0|0||10|11|90.9%|
 |HexaSave.Domain.Progress.SaveData|8|5|13|33|61.5%|0|0||4|9|44.4%|
-|HexaSave.Domain.Progress.SaveVersion|12|9|21|45|57.1%|0|0||8|17|47%|
+|HexaSave.Domain.Progress.SaveVersion|14|7|21|45|66.6%|0|0||10|17|58.8%|
 |HexaSave.Domain.Shared.DeviceId|7|6|13|30|53.8%|0|0||4|9|44.4%|
 |HexaSave.Domain.Shared.DomainException|1|0|1|14|100%|0|0||1|1|100%|
 |HexaSave.Domain.Shared.Guard|5|0|5|21|100%|0|0||1|1|100%|
-|HexaSave.Domain.Shared.PlayerId|11|2|13|37|84.6%|0|0||7|9|77.7%|
+|HexaSave.Domain.Shared.PlayerId|12|1|13|37|92.3%|0|0||8|9|88.8%|
